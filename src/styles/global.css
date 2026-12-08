@@ -89,6 +89,37 @@ a {
   font-size: 14px;
 }
 
+/* ---- 画面上部の見出し（右に操作ボタン） ---- */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page-header .page-title {
+  margin: 4px 0 16px;
+}
+
+.icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -12px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
 /* ---- ボタン（タップ領域 44px 以上） ---- */
 .btn {
   min-height: 44px;

@@ -1,0 +1,32 @@
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.tag-chip--md {
+  /* ボタンとして使うときのタップ領域は 44px を確保 */
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+button.tag-chip--md {
+  position: relative;
+}
+
+/* 見た目は 36px、当たり判定は上下に広げて 44px */
+button.tag-chip--md::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.tag-chip--sm {
+  padding: 1px 8px;
+  font-size: 11px;
+}
