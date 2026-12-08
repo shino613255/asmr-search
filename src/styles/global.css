@@ -84,6 +84,11 @@ a {
   margin: 0 0 8px;
 }
 
+.empty {
+  text-align: center;
+  margin-top: 48px;
+}
+
 .muted {
   color: var(--text-sub);
   font-size: 14px;

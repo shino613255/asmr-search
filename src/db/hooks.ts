@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { countItemsByTag } from './tags'
 import { sortTags } from '../domain/sort'
-import type { Tag } from '../domain/types'
+import type { Item, Tag } from '../domain/types'
 
 /** よみがな順のタグ一覧。読み込み中は undefined */
 export function useTags(): Tag[] | undefined {
@@ -13,4 +13,9 @@ export function useTags(): Tag[] | undefined {
 /** タグごとの作品件数 */
 export function useTagCounts(): Map<string, number> | undefined {
   return useLiveQuery(() => countItemsByTag(), [])
+}
+
+/** 作品の一覧（新しく登録した順）。読み込み中は undefined */
+export function useItems(): Item[] | undefined {
+  return useLiveQuery(() => db.items.orderBy('createdAt').reverse().toArray(), [])
 }

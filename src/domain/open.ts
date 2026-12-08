@@ -12,3 +12,15 @@ export function isStandalone(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean }
   return nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches
 }
+
+/** 作品を開く先の URL（設計書 8.4、変更 C-01・C-02） */
+export function openTarget(item: { site: string; url: string; workId: string | null }): string {
+  if (item.site === 'youtube' && item.workId) return `https://www.youtube.com/watch?v=${item.workId}`
+  if (item.site === 'dlsite' && item.workId) return `https://play.dlsite.com/work/${item.workId}`
+  return item.url
+}
+
+/** 作品を開く。YouTube はアプリ、DLsite は DLsite Play、それ以外は Safari で開く */
+export function openItem(item: { site: string; url: string; workId: string | null }): void {
+  openInBrowser(openTarget(item))
+}

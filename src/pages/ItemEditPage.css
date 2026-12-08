@@ -1,0 +1,89 @@
+.edit-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: calc(-12px - var(--safe-top)) -16px 16px;
+  padding: calc(var(--safe-top) + 4px) 8px 4px;
+  background: rgba(15, 15, 20, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.edit-header h1 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.url-row {
+  display: flex;
+  gap: 8px;
+}
+
+.url-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.site-detected {
+  color: var(--accent);
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+
+.thumb-preview {
+  position: relative;
+  max-width: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.thumb-busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 15, 20, 0.7);
+  font-size: 14px;
+}
+
+.thumb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tag-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+
+.new-tag-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--text-sub);
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+}
+
+.new-tag-btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.delete-btn {
+  margin-top: 32px;
+}
