@@ -1,12 +1,13 @@
 .color-picker {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* 小さい iPhone（SE など）でも6列が収まるよう、隙間を画面幅に合わせて縮める */
+  gap: min(8px, 1.5vw);
 }
 
 .color-swatch {
   aspect-ratio: 1;
-  min-height: 44px;
+  width: 100%;
   border-radius: 50%;
   border: 3px solid transparent;
   display: flex;

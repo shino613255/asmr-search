@@ -38,18 +38,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
         navigateFallback: 'index.html',
-        runtimeCaching: [
-          {
-            // YouTube サムネイルを Blob で保存できない場合の予備（設計書 8.7 / V-03）
-            urlPattern: ({ url }) => url.hostname === 'i.ytimg.com',
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'yt-thumbnails',
-              expiration: { maxEntries: 2000 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
       },
     }),
   ],

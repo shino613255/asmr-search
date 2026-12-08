@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { BackupReminder } from '../components/BackupReminder'
 import { FilterBar } from '../components/FilterBar'
 import { ItemCard } from '../components/ItemCard'
 import { useItems, useTags } from '../db/hooks'
@@ -33,6 +34,8 @@ export function ListPage() {
       ) : (
         <h1 className="page-title">ASMRサーチ</h1>
       )}
+
+      <BackupReminder />
 
       {!loading && items.length === 0 && <p className="muted empty">＋から作品を追加しましょう</p>}
       {!loading && items.length > 0 && filtered.length === 0 && (

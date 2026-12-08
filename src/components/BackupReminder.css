@@ -1,0 +1,38 @@
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 0 0 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.backup-reminder span {
+  flex: 1;
+  min-width: 0;
+}
+
+.backup-reminder-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.backup-reminder-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: none;
+  border: none;
+  color: var(--text-sub);
+  font-size: 14px;
+}
