@@ -142,7 +142,8 @@ export function LabPage() {
     ['youtu.be（同じ画面で遷移）', `https://youtu.be/${videoId}`],
   ]
 
-  const rj = workId.trim().toUpperCase()
+  // 作品番号そのもの、または作品ページの URL から RJ01234567 のような番号を取り出す
+  const rj = workId.toUpperCase().match(/[A-Z]{2}\d{6,8}/)?.[0] ?? ''
   // 実機検証（1回目）で dlsitesound:// でアプリが起動すると判明。作品を開くパスを探す
   const dlLaunch: [string, string][] = [['dlsitesound://', 'dlsitesound://']]
   const dlWork: [string, string][] = rj
@@ -306,16 +307,23 @@ export function LabPage() {
         {schemeButtons('V-01', dlLaunch)}
         <h3 className="lab-h3">作品を指定して開く</h3>
         <label className="lab-label">
-          購入済みの作品番号（例：RJ01234567）
+          購入済みの作品番号（例：RJ01234567）、または作品ページの URL をそのまま貼り付け
           <input
             className="input"
             value={workId}
-            placeholder="RJ01234567"
-            autoCapitalize="characters"
+            placeholder="RJ01234567 または https://www.dlsite.com/…"
+            autoCapitalize="none"
             onChange={(e) => setWorkId(e.target.value)}
           />
         </label>
-        {rj ? schemeButtons('V-01', dlWork) : <p className="muted">作品番号を入れるとボタンが出ます。</p>}
+        {rj ? (
+          <>
+            <p className="muted">作品番号：{rj}</p>
+            {schemeButtons('V-01', dlWork)}
+          </>
+        ) : (
+          <p className="muted">作品番号を入れるとボタンが出ます。</p>
+        )}
         <h3 className="lab-h3">自由入力</h3>
         <input
           className="input"
