@@ -21,3 +21,4 @@
 | C-02 | 8.4 / D-12 DLsite を開く | DLsite Sound で開く。だめなら Safari で作品ページ | 作品番号があれば DLsite Play（`https://play.dlsite.com/work/RJ…`）を開く。なければ登録した URL を開く | V-01 で DLsite Sound の作品を直接開く手段がないと確認。作品ページ（A）・DLsite Play（B）・アプリのホーム（C）を比較し、ユーザーが B を選択（2026-12-08） |
 | C-03 | 8.4 DLsite の作品番号の取り出し | パス中の `product_id/` の後ろ | 上記に加え、`play.dlsite.com/work/RJ…` 形式の URL からも取り出す | C-02 で DLsite Play の URL を貼って登録する場合に備えるため |
 | C-04 | 8.2(2) URL 入力 | URL を貼る | 前後に文字が付いていても、最初の http(s) URL を取り出す | アプリの「共有」でコピーすると、タイトルと URL が一緒になることがあるため |
+| C-05 | 4.2 / 8.7 DLsite の画像 | 自動取得しない（スクリーンショットを選ぶ） | 作品番号から作品のメイン画像（`img.dlsite.jp/…/RJxxxxxxxx_img_main.jpg`）を自動で取得して保存する。取得できなければ従来どおりスクリーンショットを選ぶ | ユーザーの要望（2026-12-08）。DLsite 側が他サイトからの取得を許可しているかは実機で確認する |

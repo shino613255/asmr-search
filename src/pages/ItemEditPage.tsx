@@ -6,13 +6,17 @@ import { TagEditDialog } from '../components/TagEditDialog'
 import { db } from '../db/db'
 import { addItem, deleteItem, findDuplicate, updateItem } from '../db/items'
 import { useTags } from '../db/hooks'
-import { fetchYoutubeThumbnail, resizeImage } from '../domain/image'
+import { fetchDlsiteThumbnail, fetchYoutubeThumbnail, resizeImage } from '../domain/image'
 import { describeParsed, parseUrl } from '../domain/url'
 import './ItemEditPage.css'
 
+/** 自動で画像を取得できるサイト（YouTube のサムネイル、DLsite の作品画像） */
+const AUTO_LABELS = { youtube: 'YouTube のサムネイル', dlsite: 'DLsite の作品画像' } as const
+type AutoSite = keyof typeof AUTO_LABELS
+
 /**
  * サムネイルの状態
- * - auto: YouTube のサムネイルを自動で取得したもの（動画を変えたら取り直す）
+ * - auto: 自動で取得したもの（作品を変えたら取り直す）
  * - manual: 写真フォルダから選んだもの
  * - none: 画像なし
  */
@@ -31,9 +35,9 @@ export function ItemEditPage() {
   const [urlText, setUrlText] = useState('')
   const [thumb, setThumb] = useState<Blob | null>(null)
   const [thumbMode, setThumbMode] = useState<ThumbMode>('none')
-  /** 自動取得を試した動画ID（同じ動画で何度も取りに行かないため） */
+  /** 自動取得を試した作品（"youtube:ID" の形。同じ作品で何度も取りに行かないため） */
   const autoForRef = useRef<string | null>(null)
-  /** 「YouTube のサムネイルを使う」で取り直すためのカウンター */
+  /** 「◯◯を使う」ボタンで取り直すためのカウンター */
   const [refetch, setRefetch] = useState(0)
   const [thumbBusy, setThumbBusy] = useState(false)
   const [thumbMessage, setThumbMessage] = useState('')
@@ -43,7 +47,10 @@ export function ItemEditPage() {
   const [message, setMessage] = useState('')
 
   const parsed = useMemo(() => (urlText.trim() ? parseUrl(urlText) : null), [urlText])
-  const videoId = parsed?.ok && parsed.site === 'youtube' ? parsed.workId : null
+  const autoSite: AutoSite | null =
+    parsed?.ok && parsed.workId && (parsed.site === 'youtube' || parsed.site === 'dlsite') ? parsed.site : null
+  const autoWorkId = autoSite && parsed?.ok ? parsed.workId : null
+  const autoKey = autoSite ? `${autoSite}:${autoWorkId}` : null
 
   // 編集時：作品を読み込む
   useEffect(() => {
@@ -57,7 +64,9 @@ export function ItemEditPage() {
         setUrlText(item.url)
         setThumb(item.thumbnail)
         setTagIds(item.tagIds)
-        autoForRef.current = item.workId
+        autoForRef.current = item.workId ? `${item.site}:${item.workId}` : null
+        // YouTube の画像は自動取得したものとみなす（動画を変えたら取り直す）。
+        // DLsite は自分で選んだスクリーンショットかもしれないので置き換えない
         if (item.site === 'youtube' && item.thumbnail) setThumbMode('auto')
         else setThumbMode(item.thumbnail ? 'manual' : 'none')
       }
@@ -68,15 +77,16 @@ export function ItemEditPage() {
     }
   }, [id])
 
-  // YouTube：動画IDが変わったらサムネイルを自動で取得する（自分で選んだ画像は置き換えない）
+  // YouTube・DLsite：作品が変わったら画像を自動で取得する（自分で選んだ画像は置き換えない）
   useEffect(() => {
-    if (!loaded || !videoId || videoId === autoForRef.current || thumbMode === 'manual') return
+    if (!loaded || !autoSite || !autoWorkId || autoKey === autoForRef.current || thumbMode === 'manual') return
     let cancelled = false
     let done = false
-    autoForRef.current = videoId
+    autoForRef.current = autoKey
     setThumbBusy(true)
     setThumbMessage('')
-    fetchYoutubeThumbnail(videoId)
+    const fetcher = autoSite === 'youtube' ? fetchYoutubeThumbnail : fetchDlsiteThumbnail
+    fetcher(autoWorkId)
       .then((blob) => {
         done = true
         if (cancelled) return
@@ -88,7 +98,11 @@ export function ItemEditPage() {
         if (cancelled) return
         setThumb(null)
         setThumbMode('none')
-        setThumbMessage('サムネイルを取得できませんでした。電波のある場所で「YouTube のサムネイルを使う」を押してください。')
+        setThumbMessage(
+          autoSite === 'youtube'
+            ? 'サムネイルを取得できませんでした。電波のある場所で「YouTube のサムネイルを使う」を押してください。'
+            : 'DLsite の作品画像を自動で取得できませんでした。作品ページのスクリーンショットを選んでください。',
+        )
       })
       .finally(() => {
         if (!cancelled) setThumbBusy(false)
@@ -101,7 +115,7 @@ export function ItemEditPage() {
         setThumbBusy(false)
       }
     }
-  }, [loaded, videoId, thumbMode, refetch])
+  }, [loaded, autoSite, autoWorkId, autoKey, thumbMode, refetch])
 
   const goBack = () => {
     // アプリ内から来たときは前の画面へ、直接開いたときは一覧へ
@@ -139,7 +153,7 @@ export function ItemEditPage() {
     setThumbMessage('')
   }
 
-  const useYoutubeThumb = () => {
+  const useAutoThumb = () => {
     autoForRef.current = null
     setRefetch((n) => n + 1)
   }
@@ -250,14 +264,14 @@ export function ItemEditPage() {
                   画像を削除
                 </button>
               )}
-              {videoId && thumbMode !== 'auto' && !thumbBusy && (
-                <button type="button" className="btn" onClick={useYoutubeThumb}>
-                  YouTube のサムネイルを使う
+              {autoSite && thumbMode !== 'auto' && !thumbBusy && (
+                <button type="button" className="btn" onClick={useAutoThumb}>
+                  {AUTO_LABELS[autoSite]}を使う
                 </button>
               )}
             </div>
             {thumbMessage && <p className="field-error">{thumbMessage}</p>}
-            {parsed?.ok && parsed.site !== 'youtube' && !thumb && (
+            {parsed?.ok && !autoSite && !thumb && (
               <p className="field-hint">作品ページのスクリーンショットを選ぶと、一覧で見分けやすくなります</p>
             )}
           </section>
