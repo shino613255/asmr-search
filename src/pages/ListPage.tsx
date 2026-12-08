@@ -1,37 +1,63 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { FilterBar } from '../components/FilterBar'
 import { ItemCard } from '../components/ItemCard'
 import { useItems, useTags } from '../db/hooks'
+import { colorHex } from '../domain/colors'
+import { filterItems, groupItems, itemTags } from '../domain/sort'
+import { useFilter } from '../state/filter'
 import './ListPage.css'
 
-/**
- * 一覧画面。
- * M3 時点では新しく登録した順に並べるだけ。見出し・並び順・絞り込みは M4 で作る。
- */
+/** 一覧画面（設計書 8.2(1) / 8.3） */
 export function ListPage() {
   const items = useItems()
   const tags = useTags()
-  const tagOrder = new Map((tags ?? []).map((t, i) => [t.id, i]))
+  const rawSelected = useFilter()
+
+  // 削除されたタグが選択に残っていても無視する
+  const selected = useMemo(() => {
+    const ids = new Set((tags ?? []).map((t) => t.id))
+    return rawSelected.filter((id) => ids.has(id))
+  }, [rawSelected, tags])
+
+  const filtered = useMemo(() => (items ? filterItems(items, selected) : []), [items, selected])
+  const groups = useMemo(() => (tags ? groupItems(filtered, tags) : []), [filtered, tags])
+
+  const loading = !items || !tags
+  const hasTags = !!tags && tags.length > 0
 
   return (
-    <main className="page">
-      <h1 className="page-title">ASMRサーチ</h1>
-
-      {items && items.length === 0 && <p className="muted empty">＋から作品を追加しましょう</p>}
-
-      {items && tags && items.length > 0 && (
-        <div className="card-grid">
-          {items.map((item) => (
-            <ItemCard
-              key={item.id}
-              item={item}
-              tags={item.tagIds
-                .filter((id) => tagOrder.has(id))
-                .sort((a, b) => tagOrder.get(a)! - tagOrder.get(b)!)
-                .map((id) => tags[tagOrder.get(id)!])}
-            />
-          ))}
-        </div>
+    <main className="page list-page">
+      {hasTags ? (
+        <FilterBar tags={tags} selected={selected} count={filtered.length} />
+      ) : (
+        <h1 className="page-title">ASMRサーチ</h1>
       )}
+
+      {!loading && items.length === 0 && <p className="muted empty">＋から作品を追加しましょう</p>}
+      {!loading && items.length > 0 && filtered.length === 0 && (
+        <p className="muted empty">条件に合う作品がありません</p>
+      )}
+
+      {!loading &&
+        groups.map((group) => (
+          <section key={group.tag?.id ?? 'untagged'} className="item-group">
+            <h2 className="group-heading">
+              <span
+                className="group-mark"
+                style={{ background: group.tag ? colorHex(group.tag.color) : 'var(--text-sub)' }}
+                aria-hidden="true"
+              />
+              {group.tag?.name ?? 'タグなし'}
+              <span className="group-count">{group.items.length}</span>
+            </h2>
+            <div className="card-grid">
+              {group.items.map((item) => (
+                <ItemCard key={item.id} item={item} tags={itemTags(item.tagIds, tags)} />
+              ))}
+            </div>
+          </section>
+        ))}
 
       <Link to="/items/new" className="fab" aria-label="作品を追加">
         <svg viewBox="0 0 24 24" aria-hidden="true">

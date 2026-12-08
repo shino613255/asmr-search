@@ -1,0 +1,46 @@
+.filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: calc(-12px - var(--safe-top)) calc(-16px - var(--safe-right)) 12px calc(-16px - var(--safe-left));
+  padding-top: calc(var(--safe-top) + 8px);
+  background: rgba(15, 15, 20, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px calc(var(--safe-right) + 16px) 10px calc(var(--safe-left) + 16px);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chips > * {
+  flex: none;
+}
+
+.filter-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(var(--safe-right) + 8px) 4px calc(var(--safe-left) + 16px);
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.filter-clear {
+  min-height: 40px;
+  padding: 0 8px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 14px;
+}

@@ -37,3 +37,34 @@
   width: 26px;
   height: 26px;
 }
+
+.list-page {
+  /* 最後のカードが「＋」ボタンに隠れないように */
+  padding-bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 88px);
+}
+
+.item-group + .item-group {
+  margin-top: 20px;
+}
+
+.group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.group-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.group-count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-sub);
+}

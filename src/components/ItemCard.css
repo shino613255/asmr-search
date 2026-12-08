@@ -6,7 +6,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  contain: content;
+  /* 画面外のカードは描画を省く（500件でもスクロールを軽くする） */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
 
 /* カード全体を覆う「開く」ボタン。⋯ だけはこの上に重ねる */
@@ -28,7 +30,7 @@
   align-items: flex-start;
   gap: 4px;
   padding: 6px 0 6px 6px;
-  min-height: 44px;
+  min-height: 34px;
 }
 
 .item-card-tags {
@@ -37,9 +39,23 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  /* 最大2行（M4 で「+N」表示にする） */
+  position: relative;
   max-height: 44px;
   overflow: hidden;
+}
+
+.item-card-tags > span {
+  display: inline-flex;
+}
+
+.item-card-more-tags {
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-sub);
 }
 
 .item-card-more {
@@ -48,7 +64,8 @@
   flex: none;
   width: 44px;
   height: 44px;
-  margin: -6px 0 -6px;
+  margin: -10px 0 -10px;
+  align-self: center;
   background: none;
   border: none;
   color: var(--text-sub);
