@@ -7,7 +7,7 @@ import { blurredWithin, isStandalone, openInBrowser, tryOpenUrl } from '../domai
 import { fetchYoutubeThumbnail, resizeImage, youtubeThumbnailUrl } from '../domain/image'
 import './LabPage.css'
 
-type Manual = 'app' | 'browser' | 'nothing' | 'error'
+type Manual = 'work' | 'app' | 'dialog' | 'browser' | 'nothing' | 'error'
 
 interface LogEntry {
   id: string
@@ -20,7 +20,9 @@ interface LogEntry {
 }
 
 const MANUAL_LABELS: Record<Manual, string> = {
+  work: '作品の画面が開いた',
   app: 'アプリが開いた',
+  dialog: '確認が出てから開いた',
   browser: 'ブラウザが開いた',
   nothing: '何も起きない',
   error: 'エラーが出た',
@@ -141,18 +143,20 @@ export function LabPage() {
   ]
 
   const rj = workId.trim().toUpperCase()
-  const dlLaunch: [string, string][] = [
-    ['dlsitesound://', 'dlsitesound://'],
-    ['dlsite-sound://', 'dlsite-sound://'],
-    ['dlsitesoundapp://', 'dlsitesoundapp://'],
-    ['dlsiteplay://', 'dlsiteplay://'],
-    ['dlsite://', 'dlsite://'],
-  ]
+  // 実機検証（1回目）で dlsitesound:// でアプリが起動すると判明。作品を開くパスを探す
+  const dlLaunch: [string, string][] = [['dlsitesound://', 'dlsitesound://']]
   const dlWork: [string, string][] = rj
     ? [
-        ['dlsitesound://work/ID', `dlsitesound://work/${rj}`],
-        ['dlsite-sound://work/ID', `dlsite-sound://work/${rj}`],
-        ['dlsitesound://product/ID', `dlsitesound://product/${rj}`],
+        ['①', `dlsitesound://work/${rj}`],
+        ['②', `dlsitesound://works/${rj}`],
+        ['③', `dlsitesound://product/${rj}`],
+        ['④', `dlsitesound://play/${rj}`],
+        ['⑤', `dlsitesound://workno/${rj}`],
+        ['⑥', `dlsitesound://${rj}`],
+        ['⑦', `dlsitesound://open?workno=${rj}`],
+        ['⑧', `dlsitesound://work?workno=${rj}`],
+        ['⑨', `dlsitesound://play?workno=${rj}`],
+        ['⑩', `dlsitesound://library/${rj}`],
         ['DLsite Play（同じ画面で遷移）', `https://play.dlsite.com/work/${rj}`],
         ['DLsite Play 旧形式（同じ画面で遷移）', `https://play.dlsite.com/#/work/${rj}`],
         ['作品ページ（同じ画面で遷移）', `https://www.dlsite.com/maniax/work/=/product_id/${rj}.html`],
@@ -296,7 +300,7 @@ export function LabPage() {
       <section className="section">
         <h2>V-01 DLsite Sound で作品を直接開けるか</h2>
         <p className="muted">
-          DLsite Sound の URL スキームは公開情報が見つからなかったため、候補を順に試します。まず「アプリ起動」でアプリ自体が開くスキームを探してください。
+          1回目の検証で <code>dlsitesound://</code> でアプリが起動すると分かりました。次は、作品番号を入れて ①〜⑩ を順に試し、<strong>その作品の画面まで開くか</strong>（アプリのホームが開くだけか）を記録してください。
         </p>
         <h3 className="lab-h3">アプリ起動のみ</h3>
         {schemeButtons('V-01', dlLaunch)}
