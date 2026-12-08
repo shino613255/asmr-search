@@ -1,0 +1,83 @@
+.lab-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.lab-env {
+  margin: 0 0 4px;
+  word-break: break-all;
+}
+
+.lab-label {
+  display: block;
+  font-size: 14px;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.lab-label .input {
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.lab-h3 {
+  font-size: 14px;
+  margin: 16px 0 8px;
+}
+
+.lab-btn {
+  margin-top: 8px;
+  flex-direction: column;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.lab-btn code,
+.lab-log code {
+  font-size: 11px;
+  color: var(--text-sub);
+  word-break: break-all;
+}
+
+.lab-result {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 14px;
+}
+
+.lab-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.lab-log {
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+
+.lab-log p {
+  margin: 4px 0;
+}
+
+.lab-log-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lab-manual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.lab-manual-btn {
+  font-size: 13px;
+  padding: 0 8px;
+}
