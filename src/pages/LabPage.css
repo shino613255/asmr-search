@@ -5,16 +5,11 @@
   text-decoration: none;
 }
 
-.lab-env {
-  margin: 0 0 4px;
-  word-break: break-all;
-}
-
 .lab-label {
   display: block;
   font-size: 14px;
   color: var(--text-sub);
-  margin-bottom: 8px;
+  margin: 12px 0 8px;
 }
 
 .lab-label .input {
@@ -22,62 +17,20 @@
   color: var(--text);
 }
 
-.lab-h3 {
-  font-size: 14px;
-  margin: 16px 0 8px;
-}
-
 .lab-btn {
-  margin-top: 8px;
+  margin-top: 10px;
   flex-direction: column;
-  padding: 8px 12px;
-  text-align: center;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  text-align: left;
 }
 
-.lab-btn code,
-.lab-log code {
-  font-size: 11px;
-  color: var(--text-sub);
-  word-break: break-all;
+.lab-btn-title {
+  font-weight: 600;
 }
 
-.lab-result {
-  white-space: pre-wrap;
-  word-break: break-all;
-  font-size: 14px;
-}
-
-.lab-preview {
-  display: block;
-  max-width: 100%;
-  max-height: 240px;
-  margin-top: 8px;
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-.lab-log {
-  border-top: 1px solid var(--border);
-  padding: 10px 0;
-}
-
-.lab-log p {
-  margin: 4px 0;
-}
-
-.lab-log-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.lab-manual {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.lab-manual-btn {
+.lab-btn-desc {
   font-size: 13px;
-  padding: 0 8px;
+  color: var(--text-sub);
 }
