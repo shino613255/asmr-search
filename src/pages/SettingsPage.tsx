@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
+import { setShowR18, useShowR18 } from '../db/settings'
+import { Switch } from '../components/Switch'
 import {
   BackupError,
   backupFileName,
@@ -19,7 +21,15 @@ function formatDate(ms: number): string {
 
 /** 設定画面（設計書 8.2(4)） */
 export function SettingsPage() {
-  const counts = useLiveQuery(async () => ({ items: await db.items.count(), tags: await db.tags.count() }), [])
+  const counts = useLiveQuery(
+    async () => ({
+      items: await db.items.count(),
+      tags: await db.tags.count(),
+      r18: await db.items.filter((i) => i.r18 === true).count(),
+    }),
+    [],
+  )
+  const showR18 = useShowR18()
   const lastBackupAt = useLiveQuery(() => getLastBackupAt(db), [])
   const [busy, setBusy] = useState<'export' | 'import' | null>(null)
   const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null)
@@ -82,6 +92,17 @@ export function SettingsPage() {
   return (
     <main className="page">
       <h1 className="page-title">設定</h1>
+
+      <section className="section">
+        <h2>表示</h2>
+        <Switch
+          label="R18 の作品を表示する"
+          description={`オフにすると、R18 の作品（${counts?.r18 ?? 0}件）を一覧に出しません`}
+          checked={showR18 ?? true}
+          disabled={showR18 === undefined}
+          onChange={(v) => setShowR18(v)}
+        />
+      </section>
 
       <section className="section">
         <h2>バックアップ</h2>

@@ -10,6 +10,7 @@ export interface ItemInput {
   workId: string | null
   thumbnail: Blob | null
   tagIds: string[]
+  r18: boolean
 }
 
 export async function addItem(input: ItemInput, database: AsmrDb = defaultDb): Promise<Item> {

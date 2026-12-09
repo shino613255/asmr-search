@@ -24,7 +24,7 @@ export function ItemCard({ item, tags }: Props) {
         aria-label={`${SITE_NAMES[item.site]}で開く`}
         onClick={() => openItem(item)}
       />
-      <ItemThumb site={item.site} thumbnail={item.thumbnail} />
+      <ItemThumb site={item.site} thumbnail={item.thumbnail} r18={item.r18} />
       <div className="item-card-footer">
         <ClampedTags tags={tags} />
         <button

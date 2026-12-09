@@ -29,8 +29,8 @@ const jpeg = () => new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x01, 0x02,
 async function seed(target: AsmrDb) {
   const t1 = await addTag({ name: '耳かき', reading: 'みみかき', color: 'pink' }, target)
   const t2 = await addTag({ name: '囁き', reading: 'ささやき', color: 'red' }, target)
-  await addItem({ site: 'youtube', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw', workId: 'jNQXAC9IVRw', thumbnail: jpeg(), tagIds: [t1.id, t2.id] }, target)
-  await addItem({ site: 'cien', url: 'https://ci-en.net/a', workId: null, thumbnail: null, tagIds: [] }, target)
+  await addItem({ site: 'youtube', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw', workId: 'jNQXAC9IVRw', thumbnail: jpeg(), tagIds: [t1.id, t2.id], r18: false }, target)
+  await addItem({ site: 'cien', url: 'https://ci-en.net/a', workId: null, thumbnail: null, tagIds: [], r18: true }, target)
 }
 
 async function bytes(b: Blob | null) {

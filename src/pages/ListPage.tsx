@@ -4,6 +4,7 @@ import { BackupReminder } from '../components/BackupReminder'
 import { FilterBar } from '../components/FilterBar'
 import { ItemCard } from '../components/ItemCard'
 import { useItems, useTags } from '../db/hooks'
+import { useShowR18 } from '../db/settings'
 import { colorHex } from '../domain/colors'
 import { filterItems, groupItems, itemTags } from '../domain/sort'
 import { useFilter } from '../state/filter'
@@ -11,8 +12,14 @@ import './ListPage.css'
 
 /** 一覧画面（設計書 8.2(1) / 8.3） */
 export function ListPage() {
-  const items = useItems()
+  const allItems = useItems()
   const tags = useTags()
+  const showR18 = useShowR18()
+  // 設定で R18 を表示しない場合は、最初から一覧に含めない（件数にも数えない）
+  const items = useMemo(
+    () => (allItems && showR18 !== undefined ? (showR18 ? allItems : allItems.filter((i) => !i.r18)) : undefined),
+    [allItems, showR18],
+  )
   const rawSelected = useFilter()
 
   // 削除されたタグが選択に残っていても無視する
@@ -37,7 +44,10 @@ export function ListPage() {
 
       <BackupReminder />
 
-      {!loading && items.length === 0 && <p className="muted empty">＋から作品を追加しましょう</p>}
+      {!loading && allItems!.length === 0 && <p className="muted empty">＋から作品を追加しましょう</p>}
+      {!loading && allItems!.length > 0 && items.length === 0 && (
+        <p className="muted empty">表示できる作品がありません（R18 の作品は設定で非表示になっています）</p>
+      )}
       {!loading && items.length > 0 && filtered.length === 0 && (
         <p className="muted empty">条件に合う作品がありません</p>
       )}

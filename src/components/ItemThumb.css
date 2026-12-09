@@ -50,3 +50,17 @@
 .site-mark--cien {
   color: #fb923c;
 }
+
+.r18-mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  background: rgba(15, 15, 20, 0.8);
+  color: var(--danger);
+}

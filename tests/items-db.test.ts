@@ -18,7 +18,7 @@ afterEach(async () => {
 function input(url: string, tagIds: string[] = []) {
   const p = parseUrl(url)
   if (!p.ok) throw new Error(p.error)
-  return { site: p.site, url: p.url, workId: p.workId, thumbnail: null, tagIds }
+  return { site: p.site, url: p.url, workId: p.workId, thumbnail: null, tagIds, r18: false }
 }
 
 describe('items db', () => {

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ItemThumb } from '../components/ItemThumb'
+import { Switch } from '../components/Switch'
 import { TagChip } from '../components/TagChip'
 import { TagEditDialog } from '../components/TagEditDialog'
 import { db } from '../db/db'
 import { addItem, deleteItem, findDuplicate, updateItem } from '../db/items'
 import { useTags } from '../db/hooks'
 import { fetchDlsiteThumbnail, fetchYoutubeThumbnail, resizeImage } from '../domain/image'
-import { describeParsed, parseUrl } from '../domain/url'
+import { defaultR18, describeParsed, parseUrl } from '../domain/url'
 import './ItemEditPage.css'
 
 /** 自動で画像を取得できるサイト（YouTube のサムネイル、DLsite の作品画像） */
@@ -42,6 +43,8 @@ export function ItemEditPage() {
   const [thumbBusy, setThumbBusy] = useState(false)
   const [thumbMessage, setThumbMessage] = useState('')
   const [tagIds, setTagIds] = useState<string[]>([])
+  /** R18 を自分で切り替えた（または編集で読み込んだ）値。null なら URL から決めた初期値を使う */
+  const [r18Choice, setR18Choice] = useState<boolean | null>(null)
   const [newTagOpen, setNewTagOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -51,6 +54,7 @@ export function ItemEditPage() {
     parsed?.ok && parsed.workId && (parsed.site === 'youtube' || parsed.site === 'dlsite') ? parsed.site : null
   const autoWorkId = autoSite && parsed?.ok ? parsed.workId : null
   const autoKey = autoSite ? `${autoSite}:${autoWorkId}` : null
+  const r18 = r18Choice ?? (parsed?.ok ? defaultR18(parsed.site, parsed.url) : false)
 
   // 編集時：作品を読み込む
   useEffect(() => {
@@ -64,6 +68,7 @@ export function ItemEditPage() {
         setUrlText(item.url)
         setThumb(item.thumbnail)
         setTagIds(item.tagIds)
+        setR18Choice(item.r18 === true)
         autoForRef.current = item.workId ? `${item.site}:${item.workId}` : null
         // YouTube の画像は自動取得したものとみなす（動画を変えたら取り直す）。
         // DLsite は自分で選んだスクリーンショットかもしれないので置き換えない
@@ -176,6 +181,7 @@ export function ItemEditPage() {
         workId: parsed.workId,
         thumbnail: thumb,
         tagIds: tagIds.filter((t) => existingTagIds.has(t)),
+        r18,
       }
       if (id) await updateItem(id, input)
       else await addItem(input)
@@ -286,6 +292,15 @@ export function ItemEditPage() {
                 ＋ 新しいタグ
               </button>
             </div>
+          </section>
+
+          <section className="field">
+            <Switch
+              label="R18 の作品"
+              description="設定で「R18 の作品を表示する」をオフにすると、一覧に出なくなります"
+              checked={r18}
+              onChange={setR18Choice}
+            />
           </section>
 
           {message && <p className="field-error">{message}</p>}

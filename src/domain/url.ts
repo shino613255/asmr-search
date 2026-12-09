@@ -117,3 +117,14 @@ export function describeParsed(r: Extract<ParseResult, { ok: true }>): string {
   }
 }
 
+
+/** 登録時の R18 の初期値。DLsite の成人向けフロア（/maniax/ など）なら true（変更 C-06） */
+export function defaultR18(site: Site, url: string): boolean {
+  if (site !== 'dlsite') return false
+  try {
+    const path = new URL(url).pathname
+    return /^\/(maniax|pro|books|girls|bl)(-touch)?\//.test(path)
+  } catch {
+    return false
+  }
+}

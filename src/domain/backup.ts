@@ -21,6 +21,7 @@ interface BackupItem {
   workId: string | null
   thumbnail: string | null // data:image/...;base64,...
   tagIds: string[]
+  r18?: boolean
   createdAt: number
   updatedAt: number
 }
@@ -94,6 +95,7 @@ export async function exportBackup(db: AsmrDb, now = new Date()): Promise<string
         workId: i.workId,
         thumbnail: i.thumbnail ? await blobToDataUrl(i.thumbnail) : null,
         tagIds: i.tagIds,
+        r18: i.r18 === true,
         createdAt: i.createdAt,
         updatedAt: i.updatedAt,
       })),
@@ -158,6 +160,8 @@ export function parseBackup(text: string): BackupData {
     if (i.thumbnail !== null && !isStr(i.thumbnail)) fail(`${where}のサムネイルが不正です`)
     if (!Array.isArray(i.tagIds) || !i.tagIds.every(isStr)) fail(`${where}のタグが不正です`)
     if (!isNum(i.createdAt) || !isNum(i.updatedAt)) fail(`${where}の日時が不正です`)
+    // r18 は v1.1 で追加。古いバックアップにはないので、なければ false
+    if (i.r18 !== undefined && typeof i.r18 !== 'boolean') fail(`${where}の R18 が不正です`)
     let thumbnail: Blob | null = null
     if (i.thumbnail) {
       try {
@@ -175,6 +179,7 @@ export function parseBackup(text: string): BackupData {
       thumbnail,
       // ファイル内に存在しないタグは外す
       tagIds: [...new Set(i.tagIds as string[])].filter((id) => tagIds.has(id)),
+      r18: i.r18 === true,
       createdAt: i.createdAt,
       updatedAt: i.updatedAt,
     }
@@ -198,7 +203,8 @@ export async function importBackup(db: AsmrDb, data: BackupData): Promise<void> 
 }
 
 export async function getLastBackupAt(db: AsmrDb): Promise<number | null> {
-  return (await db.meta.get('lastBackupAt'))?.value ?? null
+  const m = await db.meta.get('lastBackupAt')
+  return m?.key === 'lastBackupAt' ? m.value : null
 }
 
 export async function markBackedUp(db: AsmrDb, at = Date.now()): Promise<void> {
